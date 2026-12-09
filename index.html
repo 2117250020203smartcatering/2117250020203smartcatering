@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Catering Service Management System · 2117250020203</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">SC</div>
+        <div>
+          <h1>Smart Catering Service Management</h1>
+          <p class="muted-sm">Reg No: 2117250020203 · JavaFX + MySQL JDBC + Linked List + ESP32 USB RFID</p>
+        </div>
+      </div>
+
+      <div class="hw-controls">
+        <span id="usbStatusPill" class="pill pill-err">● ESP32 USB: Offline</span>
+        <span id="lastUidPill" class="pill pill-uid">Last UID: —</span>
+        <button id="connectUsbBtn" class="btn btn-primary">Connect ESP32 (USB)</button>
+        <button id="testBuzzerBtn" class="btn">Test Buzzer</button>
+        <button id="reloadSnapBtn" class="btn btn-chip">Sync Snapshot</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <div id="browserHint" class="notice">
+      <strong>Direct USB Hardware Mode:</strong> Open this GitHub Pages site in <strong>Google Chrome or Microsoft Edge</strong> on your laptop, plug in your ESP32 via USB cable, and click <strong>Connect ESP32 (USB)</strong>. Physical RFID card taps will log Check-In/Check-Out live and trigger your physical ESP32 buzzer!
+    </div>
+
+    <!-- Live Hardware Status Banner -->
+    <div id="liveBanner" class="live-banner">
+      Waiting for RFID scan (click <strong>Connect ESP32 (USB)</strong> or use the card simulator below)...
+    </div>
+
+    <!-- KPI Row -->
+    <section class="kpi-grid">
+      <div class="kpi-card kpi-blue">
+        <span class="kpi-lbl">MENU DISHES</span>
+        <strong id="kpiMenu" class="kpi-val">0</strong>
+        <span class="kpi-sub">MenuOrderLinkedList catalog</span>
+      </div>
+      <div class="kpi-card kpi-emerald">
+        <span class="kpi-lbl">ACTIVE EVENTS</span>
+        <strong id="kpiEvents" class="kpi-val">0</strong>
+        <span class="kpi-sub">Assigned staff &amp; passes</span>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <span class="kpi-lbl">REGISTERED STAFF</span>
+        <strong id="kpiStaff" class="kpi-val">0</strong>
+        <span class="kpi-sub">O(1) UID index</span>
+      </div>
+      <div class="kpi-card kpi-rose">
+        <span class="kpi-lbl">TOTAL INVOICES</span>
+        <strong id="kpiInvoices" class="kpi-val">₹0</strong>
+        <span class="kpi-sub">Menu + Staff + 18% GST</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab-staff">1. Staff, Assignment &amp; Live RFID</button>
+      <button class="tab-btn" data-tab="tab-menu">2. Menu &amp; Singly Linked List</button>
+      <button class="tab-btn" data-tab="tab-events">3. Events &amp; Invoices</button>
+      <button class="tab-btn" data-tab="tab-arch">4. Wiring, Schema &amp; Architecture</button>
+    </nav>
+
+    <!-- TAB 1: STAFF, ASSIGNMENT & LIVE RFID -->
+    <section id="tab-staff" class="tab-pane active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Staff Roster &amp; Event Assignment</h2>
+          <p class="muted-sm">Register your RFID cards here (or load from MySQL snapshot) and assign them to an ACTIVE event.</p>
+          <div class="form-grid">
+            <input id="stName" type="text" placeholder="Staff Name (e.g. Kesav)" />
+            <select id="stRole">
+              <option>Manager</option>
+              <option>Chef</option>
+              <option>Supervisor</option>
+              <option>Server</option>
+              <option>Driver</option>
+            </select>
+            <input id="stRate" type="number" value="350" placeholder="Rate ₹/hr" />
+            <div class="inline-group">
+              <input id="stUid" type="text" placeholder="RFID UID (e.g. D05AB9E3)" />
+              <button id="useLastUidBtn" class="btn btn-chip" type="button">Use Last UID</button>
+            </div>
+            <select id="stAssignEvent"></select>
+            <button id="addStaffBtn" class="btn btn-primary" type="button">Add &amp; Assign Staff</button>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Role</th><th>Rate</th><th>RFID UID</th><th>Assigned Event</th><th></th></tr></thead>
+            <tbody id="staffBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Live Staff Attendance &amp; RFID Scans</h2>
+              <p class="muted-sm">Tap an assigned Staff card to toggle Check-In (1 beep) / Check-Out (2 beeps).</p>
+            </div>
+            <div class="inline-group">
+              <input id="simUidInput" type="text" placeholder="Simulate UID..." style="width:140px;" />
+              <button id="simTapBtn" class="btn btn-success" type="button">Simulate Tap</button>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Staff</th><th>Role</th><th>UID</th><th>Status</th><th>Check-In</th><th>Check-Out</th></tr></thead>
+            <tbody id="attBody"></tbody>
+          </table>
+
+          <h3 style="margin-top:16px;">Recent Hardware Scan Feed (Doubly Linked List)</h3>
+          <table class="data-table">
+            <thead><tr><th>Time</th><th>UID</th><th>Type</th><th>Action</th><th>Buzzer</th></tr></thead>
+            <tbody id="scanBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MENU & LINKED LIST -->
+    <section id="tab-menu" class="tab-pane">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Menu &amp; Custom Singly Linked List (`MenuOrderLinkedList`)</h2>
+            <p class="muted-sm">Visualizes `HEAD → [Dish | ×Plates | next] → NULL` dynamically in memory.</p>
+          </div>
+          <div class="inline-group">
+            <select id="dishSelect"></select>
+            <input id="qtyInput" type="number" value="50" min="1" style="width:85px;" />
+            <button id="addNodeBtn" class="btn btn-primary" type="button">+ Append Node</button>
+          </div>
+        </div>
+        <div id="chainVisual" class="chain-visual">HEAD → NULL</div>
+        <table class="data-table">
+          <thead><tr><th>Dish Node</th><th>Plates</th><th>Unit ₹</th><th>Line Total ₹</th><th></th></tr></thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: EVENTS & INVOICES -->
+    <section id="tab-events" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Catering Events</h2>
+          <div class="form-grid-2">
+            <input id="evName" type="text" placeholder="Event Name" />
+            <input id="evClient" type="text" placeholder="Client Name" />
+            <input id="evVenue" type="text" placeholder="Venue" />
+            <button id="addEventBtn" class="btn btn-primary" type="button">Create ACTIVE Event</button>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Event</th><th>Client</th><th>Venue</th><th>Status</th></tr></thead>
+            <tbody id="eventsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Invoices (Menu Linked List + Staff + 18% GST)</h2>
+          <pre id="invoiceSummary" class="invoice-box"></pre>
+          <table class="data-table" style="margin-top:12px;">
+            <thead><tr><th>Invoice</th><th>Event</th><th>Menu ₹</th><th>Staff ₹</th><th>Grand Total</th><th>Status</th></tr></thead>
+            <tbody id="invoicesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WIRING, SCHEMA & ARCHITECTURE -->
+    <section id="tab-arch" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <h2>ESP32 + MFRC522 + Buzzer Wiring</h2>
+          <p class="notice-warn"><strong>Important:</strong> Power MFRC522 strictly from <code>3V3</code> (3.3V), never <code>5V / VIN</code>.</p>
+          <table class="data-table">
+            <thead><tr><th>Component Pin</th><th>ESP32 Pin</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td>MFRC522 <code>3.3V</code></td><td><code>3V3</code></td><td>3.3V Power</td></tr>
+              <tr><td>MFRC522 <code>GND</code></td><td><code>GND</code></td><td>Common Ground</td></tr>
+              <tr><td>MFRC522 <code>SDA (SS)</code></td><td><code>GPIO 5</code></td><td>SPI Chip Select</td></tr>
+              <tr><td>MFRC522 <code>SCK</code></td><td><code>GPIO 18</code></td><td>SPI Clock</td></tr>
+              <tr><td>MFRC522 <code>MOSI</code></td><td><code>GPIO 23</code></td><td>SPI Data In</td></tr>
+              <tr><td>MFRC522 <code>MISO</code></td><td><code>GPIO 19</code></td><td>SPI Data Out</td></tr>
+              <tr><td>MFRC522 <code>RST</code></td><td><code>GPIO 22</code></td><td>Reset</td></tr>
+              <tr><td>Buzzer <code>(+) / (-)</code></td><td><code>GPIO 25 / GND</code></td><td>Tone Feedback</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>System Architecture &amp; MySQL Tables</h2>
+          <ul class="arch-list">
+            <li><strong>Desktop Mode:</strong> Pure JavaFX + MySQL 9 (JDBC <code>PreparedStatement</code> + atomic transactions) + <code>jSerialComm</code> USB Serial.</li>
+            <li><strong>Web Mode (GitHub Pages):</strong> Static HTML/CSS/JS + <strong>Web Serial API</strong> (<code>navigator.serial</code> @ 115200 baud) for direct browser-to-ESP32 USB control + MySQL snapshot sync.</li>
+            <li><strong>Custom Data Structures:</strong> <code>MenuOrderLinkedList</code> (Singly Linked List, <code>O(1)</code> tail append), <code>RfidLogLinkedList</code> (Doubly Linked List, <code>O(1)</code> head/tail), <code>ConcurrentHashMap</code> (<code>O(1)</code> UID index).</li>
+            <li><strong>9 Normalized MySQL Tables:</strong> <code>menu_items</code>, <code>staff</code>, <code>events</code>, <code>event_menu_items</code>, <code>event_staff</code>, <code>staff_attendance</code>, <code>guest_passes</code>, <code>invoices</code>, <code>rfid_logs</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Smart Catering Service Management System · Reg No: 2117250020203 · JavaFX · MySQL JDBC · Linked List · ESP32 RFID
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-12-10T00:35:21.922847",
+  "eventsCount": 3,
+  "staffCount": 4,
+  "menuCount": 6,
+  "menuItems": [
+    {"id": 1, "name": "Paneer Tikka Platter", "category": "Starter", "price": 180.00},
+    {"id": 4, "name": "Butter Naan & Dal Makhani", "category": "Main Course", "price": 190.00},
+    {"id": 3, "name": "Chicken Hyderabadi Biryani", "category": "Main Course", "price": 310.00},
+    {"id": 2, "name": "Veg Dum Biryani", "category": "Main Course", "price": 240.00},
+    {"id": 5, "name": "Gulab Jamun (2 pcs)", "category": "Dessert", "price": 90.00},
+    {"id": 6, "name": "Fresh Mango Lassi", "category": "Beverage", "price": 75.00}
+  ],
+  "events": [
+    {"id": 4, "name": "College Placement Conclave", "client": "Placement Cell", "venue": "Main Auditorium", "date": "2026-12-09", "guests": 150, "status": "ACTIVE", "assignedStaff": ["Kishore (Chef)", "Mahadevan (Supervisor)"]},
+    {"id": 1, "name": "Annual Tech Gala Dinner", "client": "Apex Solutions", "venue": "Grand Orchid Hall", "date": "2026-12-08", "guests": 120, "status": "ACTIVE", "assignedStaff": ["Kesav (Manager)", "logu (Server)"]},
+    {"id": 2, "name": "Rohan & Meera Reception", "client": "Rohan Kapoor", "venue": "Lakeview Lawn", "date": "2026-12-13", "guests": 250, "status": "PLANNED", "assignedStaff": []}
+  ],
+  "staff": [
+    {"id": 2, "name": "Kesav", "role": "Manager", "rate": 380.00, "uid": "D05AB9E3", "assignedEventId": 1},
+    {"id": 3, "name": "Mahadevan", "role": "Supervisor", "rate": 300.00, "uid": "E143F366", "assignedEventId": 4},
+    {"id": 4, "name": "Kishore", "role": "Chef", "rate": 250.00, "uid": "8CCEB2E3", "assignedEventId": 4},
+    {"id": 5, "name": "logu", "role": "Server", "rate": 250.00, "uid": "E17D7A66", "assignedEventId": 1}
+  ],
+  "invoices": [
+    {"id": 1, "event": "Annual Tech Gala Dinner", "menuTotal": 51600.00, "staffCost": 1800.00, "tax": 9612.00, "grandTotal": 63012.00, "status": "PAID"}
+  ]
+}
